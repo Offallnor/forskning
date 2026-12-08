@@ -34,4 +34,4 @@ Midtsundstad (2019), Wollscheid mfl. (2020) og Aspøy og Tønder (2012) er med i
 
 ## Gjennomgått av bestilleren
 
-Lista (`/mnt/project-files/forskning-evu/gjennomgang-utvalg.md`) og kildene som bør hentes for hånd, ble sendt 19.11.2026. Svar ikke kommet ennå.
+Lista over utvalget og kildene som bør hentes for hånd, ble sendt til bestilleren 19.11.2026. Svar ikke kommet ennå.

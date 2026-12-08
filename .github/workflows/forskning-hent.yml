@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: forskning-hent
@@ -40,4 +41,22 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -qm "Forskning fra NVA: oppdatert katalog ($(date -u +%F))"
-          git push
+          # main kan ha fått nye commits mens jobben kjørte; legg lagringen oppå før push.
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull -q --rebase --autostash origin "${GITHUB_REF_NAME}"
+          done
+          exit 1
+
+      # Feiler en planlagt kjøring, skrives en sak med etiketten «driftsvarsel» (eller en kommentar på den åpne saken).
+      - name: Driftsvarsel ved feil
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LENKE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          tittel="Forskningshenting: feil"
+          tekst="Den ukentlige hentingen fra NVA, Arbeid og velferd, Kudos eller Navs bibliotek feilet. Se kjøringen: $LENKE"
+          gh label create driftsvarsel --color B60205 2>/dev/null || true
+          nr=$(gh issue list --state open --label driftsvarsel --search "in:title \"$tittel\"" --json number -q '.[0].number')
+          if [ -n "$nr" ]; then gh issue comment "$nr" --body "$tekst"; else gh issue create --title "$tittel" --body "$tekst" --label driftsvarsel; fi
